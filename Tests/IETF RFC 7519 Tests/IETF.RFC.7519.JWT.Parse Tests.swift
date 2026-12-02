@@ -3,7 +3,7 @@ import Iterator
 import Parser
 import Testing
 
-@testable import RFC_7519
+@testable import IETF_RFC_7519
 
 extension `IETF.RFC.7519.JWT Tests` {
 

@@ -1,6 +1,6 @@
 #if RFC7519StandardLibraryIntegration
     internal import Byte
-    public import RFC_7519
+    public import IETF_RFC_7519
 
     extension IETF.RFC.`7519`.JWT {
 

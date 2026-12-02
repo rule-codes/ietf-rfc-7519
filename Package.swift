@@ -12,16 +12,16 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "RFC 7519", targets: ["RFC 7519"]),
+        .library(name: "IETF RFC 7519", targets: ["IETF RFC 7519"]),
         .library(
-            name: "RFC 7519 Standard Library Integration",
-            targets: ["RFC 7519 Standard Library Integration"]
+            name: "IETF RFC 7519 Standard Library Integration",
+            targets: ["IETF RFC 7519 Standard Library Integration"]
         ),
     ],
     traits: [
         .trait(
             name: "RFC7519StandardLibraryIntegration",
-            description: "RFC 7519 Standard Library Integration and the dependencies only it needs"
+            description: "IETF RFC 7519 Standard Library Integration and the dependencies only it needs"
         )
     ],
     dependencies: [
@@ -49,7 +49,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 7519",
+            name: "IETF RFC 7519",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
@@ -60,9 +60,9 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 7519 Standard Library Integration",
+            name: "IETF RFC 7519 Standard Library Integration",
             dependencies: [
-                .target(name: "RFC 7519"),
+                .target(name: "IETF RFC 7519"),
                 .product(
                     name: "Byte",
                     package: "byte",
@@ -71,17 +71,18 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "RFC 7519 Tests",
+            name: "IETF RFC 7519 Tests",
             dependencies: [
-                .target(name: "RFC 7519"),
+                .product(name: "Parser", package: "parser"),
+                .target(name: "IETF RFC 7519"),
                 .product(name: "Binary", package: "binary"),
             ]
         ),
         .testTarget(
-            name: "RFC 7519 Standard Library Integration Tests",
+            name: "IETF RFC 7519 Standard Library Integration Tests",
             dependencies: [
-                .target(name: "RFC 7519"),
-                .target(name: "RFC 7519 Standard Library Integration"),
+                .target(name: "IETF RFC 7519"),
+                .target(name: "IETF RFC 7519 Standard Library Integration"),
             ]
         ),
     ],

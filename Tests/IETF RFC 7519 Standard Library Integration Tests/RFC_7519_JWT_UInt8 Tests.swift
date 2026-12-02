@@ -1,5 +1,5 @@
-import RFC_7519
-import RFC_7519_Standard_Library_Integration
+import IETF_RFC_7519
+import IETF_RFC_7519_Standard_Library_Integration
 import Testing
 
 enum `IETF.RFC.7519.JWT Tests` {}
