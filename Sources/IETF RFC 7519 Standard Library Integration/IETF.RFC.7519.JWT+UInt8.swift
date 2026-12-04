@@ -1,4 +1,4 @@
-#if RFC7519StandardLibraryIntegration
+#if Byte
     internal import Byte
     public import IETF_RFC_7519
 
