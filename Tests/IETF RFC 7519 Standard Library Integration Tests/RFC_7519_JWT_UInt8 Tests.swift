@@ -1,4 +1,4 @@
-#if RFC7519StandardLibraryIntegration
+#if Byte
     import IETF_RFC_7519
     import IETF_RFC_7519_Standard_Library_Integration
     import Testing
@@ -6,8 +6,8 @@
     enum `IETF.RFC.7519.JWT Tests` {}
 
     extension `IETF.RFC.7519.JWT Tests` {
-        @Suite("RFC 7519 JWT UInt8 forwarder")
-        struct Test {
+        @Suite
+        struct `UInt8 Forwarder` {
             @Test
             func `create JWT Via UInt8 Forwarder`() throws {
 
