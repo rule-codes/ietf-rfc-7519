@@ -169,7 +169,7 @@ extension IETF.RFC.`7519`.JWT: ASCII.Serializable, Binary.Serializable {
         buffer.append(contentsOf: value.payloadBase64URL.map { ASCII.Code(unchecked: $0) })
         buffer.append(ASCII.Code.period)
 
-        IETF.RFC.`4648`.Base64.URL.encode(value.signature, into: &buffer, padding: false)
+        IETF.RFC.`4648`.Base64.URL.encode(value.signature, into: &buffer, padding: .omitted)
     }
 
     public static func serialize<Buffer: RangeReplaceableCollection>(
@@ -190,7 +190,7 @@ extension IETF.RFC.`7519`.JWT: ASCII.Serializable, Binary.Serializable {
         buffer.append(ASCII.Code.period.byte)
 
         var signatureEncoded: [ASCII.Code] = []
-        IETF.RFC.`4648`.Base64.URL.encode(jwt.signature, into: &signatureEncoded, padding: false)
+        IETF.RFC.`4648`.Base64.URL.encode(jwt.signature, into: &signatureEncoded, padding: .omitted)
         buffer.append(contentsOf: signatureEncoded.map(\.byte))
     }
 }
