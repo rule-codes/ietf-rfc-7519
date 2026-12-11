@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`7519` {
 
-    public struct JWT: Sendable, Codable {
+    @frozen public struct JWT: Sendable, Codable {
 
         public let header: [Byte]
 

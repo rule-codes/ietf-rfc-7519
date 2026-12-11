@@ -1,4 +1,4 @@
-public enum __JWTParserError: Swift::Error, Sendable, Equatable {
+@frozen public enum __JWTParserError: Swift::Error, Sendable, Equatable {
 
     case expectedPeriod
 
