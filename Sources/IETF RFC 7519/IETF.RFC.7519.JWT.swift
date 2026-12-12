@@ -11,17 +11,17 @@ extension IETF.RFC.`7519` {
 
         public let signature: [Byte]
 
-        package let headerBase64URL: [Byte]
+        package let headerBase64URL: [ASCII.Code]
 
-        package let payloadBase64URL: [Byte]
+        package let payloadBase64URL: [ASCII.Code]
 
         private init(
             __unchecked: Void,
             header: [Byte],
             payload: [Byte],
             signature: [Byte],
-            headerBase64URL: [Byte],
-            payloadBase64URL: [Byte]
+            headerBase64URL: [ASCII.Code],
+            payloadBase64URL: [ASCII.Code]
         ) {
             self.header = header
             self.payload = payload
@@ -42,8 +42,8 @@ extension IETF.RFC.`7519` {
                 throw Error.emptyPayload
             }
 
-            let headerBase64URL = IETF.RFC.`4648`.Base64.URL.encode(header).map(\.byte)
-            let payloadBase64URL = IETF.RFC.`4648`.Base64.URL.encode(payload).map(\.byte)
+            let headerBase64URL = IETF.RFC.`4648`.Base64.URL.encode(header)
+            let payloadBase64URL = IETF.RFC.`4648`.Base64.URL.encode(payload)
 
             self.init(
 
@@ -64,10 +64,9 @@ extension IETF.RFC.`7519`.JWT {
     public var signingInput: [Byte] {
         var result: [Byte] = []
         result.reserveCapacity(headerBase64URL.count + 1 + payloadBase64URL.count)
-        result.append(contentsOf: headerBase64URL)
-
+        result.append(contentsOf: headerBase64URL.lazy.map(\.byte))
         result.append(ASCII.Code.period.byte)
-        result.append(contentsOf: payloadBase64URL)
+        result.append(contentsOf: payloadBase64URL.lazy.map(\.byte))
         return result
     }
 }
@@ -80,7 +79,10 @@ extension IETF.RFC.`7519`.JWT: ASCII.Parseable {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(asciiBytes: Array(bytes))
+    }
 
+    private init(asciiBytes bytes: [Byte]) throws(Error) {
         let arr: [ASCII.Code]
         do throws(ASCII.Code.Error) {
             arr = try bytes.map { byte throws(ASCII.Code.Error) in try ASCII.Code(byte) }
@@ -111,7 +113,7 @@ extension IETF.RFC.`7519`.JWT: ASCII.Parseable {
 
         let headerBase64URLCodes = Array(arr[..<first])
         let payloadBase64URLCodes = Array(arr[(first + 1)..<second])
-        let signatureBase64URLCodes = Array(arr[(second + 1)...])
+        let signatureBase64URLCodes = arr[(second + 1)...]
 
         guard !headerBase64URLCodes.isEmpty else {
             throw Error.emptyHeader
@@ -152,8 +154,8 @@ extension IETF.RFC.`7519`.JWT: ASCII.Parseable {
             header: header,
             payload: payload,
             signature: signature,
-            headerBase64URL: headerBase64URLCodes.map(\.byte),
-            payloadBase64URL: payloadBase64URLCodes.map(\.byte)
+            headerBase64URL: headerBase64URLCodes,
+            payloadBase64URL: payloadBase64URLCodes
         )
     }
 }
@@ -164,9 +166,9 @@ extension IETF.RFC.`7519`.JWT: ASCII.Serializable, Binary.Serializable {
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == ASCII.Code {
-        buffer.append(contentsOf: value.headerBase64URL.map { ASCII.Code(unchecked: $0) })
+        buffer.append(contentsOf: value.headerBase64URL)
         buffer.append(ASCII.Code.period)
-        buffer.append(contentsOf: value.payloadBase64URL.map { ASCII.Code(unchecked: $0) })
+        buffer.append(contentsOf: value.payloadBase64URL)
         buffer.append(ASCII.Code.period)
 
         IETF.RFC.`4648`.Base64.URL.encode(value.signature, into: &buffer, padding: .omitted)
@@ -184,9 +186,9 @@ extension IETF.RFC.`7519`.JWT: ASCII.Serializable, Binary.Serializable {
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
 
-        buffer.append(contentsOf: jwt.headerBase64URL)
+        buffer.append(contentsOf: jwt.headerBase64URL.lazy.map(\.byte))
         buffer.append(ASCII.Code.period.byte)
-        buffer.append(contentsOf: jwt.payloadBase64URL)
+        buffer.append(contentsOf: jwt.payloadBase64URL.lazy.map(\.byte))
         buffer.append(ASCII.Code.period.byte)
 
         var signatureEncoded: [ASCII.Code] = []
