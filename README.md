@@ -1,11 +1,44 @@
 # ietf-rfc-7519
 
-Use this package when you need to split a JSON Web Token in compact form into its header, payload and signature, or to put one together from those parts. Start from `IETF.RFC.`7519`.JWT`. Header and payload are kept as raw bytes. The package does not parse their JSON, check claims such as expiry, or create and verify signatures, so you sign `IETF.RFC.`7519`.JWT.signingInput` with your own key and code.
+Use this package when you need to split a JSON Web Token in compact form into its header, payload and signature, or to put one together from those parts.
 
-## Laws
+Class: standard.
 
-- A token must be ASCII with exactly two periods. The header and payload must not be empty. The signature may be empty, as in an unsecured token such as `eyJhbGciOiJub25lIn0.eyJzdWIiOiJ0ZXN0In0.`.
-- Each part must be valid Base64URL, or parsing fails with `IETF.RFC.`7519`.JWT.Error.invalidBase64URL(_:component:)` naming the part.
-- A parsed token keeps the Base64URL text of its header and payload exactly as received. `IETF.RFC.`7519`.JWT.signingInput` and the token's text form use that text, so a parsed token prints back unchanged and its signing input is the one the issuer signed.
-- A token built from bytes encodes its header and payload once, when it is created. The signature is always written as unpadded Base64URL.
-- Two tokens are equal when their decoded header, payload and signature bytes are equal, whatever Base64URL spelling they were read from.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ietf-rfc-7519", branch: "main")`
+- `.product(name: "IETF RFC 7519", package: "ietf-rfc-7519")`
+- `.product(name: "IETF RFC 7519 Standard Library Integration", package: "ietf-rfc-7519")`
+
+## Products
+
+- `IETF RFC 7519` (library)
+- `IETF RFC 7519 Standard Library Integration` (library)
+
+## Traits
+
+- `Byte`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### IETF_RFC_7519
+
+- `IETF.RFC.7519` (enum)
+- `IETF.RFC.7519.JWT` (struct)
+- `IETF.RFC.7519.JWT.Error` (enum)
+- `IETF.RFC.7519.JWT.Parse` (struct)
+- `IETF.RFC.7519.JWT.Parse.Body` (typealias)
+- `IETF.RFC.7519.JWT.Parse.Error` (typealias)
+- `IETF.RFC.7519.JWT.Parse.Failure` (typealias)
+- `IETF.RFC.7519.JWT.Parse.Output` (struct)
+- `IETF.RFC.7519.Parse` (enum)
