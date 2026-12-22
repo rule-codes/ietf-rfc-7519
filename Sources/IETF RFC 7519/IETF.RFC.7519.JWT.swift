@@ -74,7 +74,9 @@ extension IETF.RFC.`7519`.JWT {
 extension IETF.RFC.`7519`.JWT: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        let text = String(string)
+        _ = try Self.periods(text.utf8) { text }
+        try self.init(asciiBytes: text.utf8.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
@@ -83,37 +85,13 @@ extension IETF.RFC.`7519`.JWT: ASCII.Parseable {
     }
 
     private init(asciiBytes bytes: [Byte]) throws(Error) {
-        let arr: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            arr = try bytes.map { byte throws(ASCII.Code.Error) in try ASCII.Code(byte) }
-        } catch {
-            throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
-        }
-        guard !arr.isEmpty else { throw Error.empty }
-
-        var firstPeriodIndex: Int?
-        var secondPeriodIndex: Int?
-
-        for (index, code) in arr.enumerated() {
-            if code == ASCII.Code.period {
-                if firstPeriodIndex == nil {
-                    firstPeriodIndex = index
-                } else if secondPeriodIndex == nil {
-                    secondPeriodIndex = index
-                } else {
-
-                    throw Error.invalidFormat(String(ascii: arr))
-                }
-            }
+        let (first, second) = try Self.periods(bytes.lazy.map(\.bitPattern)) {
+            String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
         }
 
-        guard let first = firstPeriodIndex, let second = secondPeriodIndex else {
-            throw Error.invalidFormat(String(ascii: arr))
-        }
-
-        let headerBase64URLCodes = Array(arr[..<first])
-        let payloadBase64URLCodes = Array(arr[(first + 1)..<second])
-        let signatureBase64URLCodes = arr[(second + 1)...]
+        let headerBase64URLCodes = bytes[..<first].map { ASCII.Code(unchecked: $0) }
+        let payloadBase64URLCodes = bytes[(first + 1)..<second].map { ASCII.Code(unchecked: $0) }
+        let signatureBase64URLCodes = bytes[(second + 1)...].map { ASCII.Code(unchecked: $0) }
 
         guard !headerBase64URLCodes.isEmpty else {
             throw Error.emptyHeader
@@ -157,6 +135,34 @@ extension IETF.RFC.`7519`.JWT: ASCII.Parseable {
             headerBase64URL: headerBase64URLCodes,
             payloadBase64URL: payloadBase64URLCodes
         )
+    }
+}
+
+extension IETF.RFC.`7519`.JWT {
+    private static func periods<Bytes: Swift::Collection<UInt8>>(
+        _ bytes: Bytes,
+        text: () -> String
+    ) throws(Error) -> (first: Bytes.Index, second: Bytes.Index) {
+        guard !bytes.isEmpty else { throw Error.empty }
+
+        var first: Bytes.Index?
+        var second: Bytes.Index?
+
+        for index in bytes.indices {
+            let byte = bytes[index]
+            guard byte < 0x80 else { throw Error.invalidFormat(text()) }
+            guard byte == UInt8(ascii: ".") else { continue }
+            if first == nil {
+                first = index
+            } else if second == nil {
+                second = index
+            } else {
+                throw Error.invalidFormat(text())
+            }
+        }
+
+        guard let first, let second else { throw Error.invalidFormat(text()) }
+        return (first, second)
     }
 }
 

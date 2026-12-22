@@ -22,7 +22,7 @@
 
         @Test
         func `JWT.init(ascii:) builds the parts it parses`() {
-            Self.record("IETF.RFC.`7519`.JWT.init(ascii:)", expected: 9) {
+            Self.record("IETF.RFC.`7519`.JWT.init(ascii:)", expected: 6) {
                 do {
                     Benchmark.consume(try IETF.RFC.`7519`.JWT(ascii: Self.tokenBytes))
                 } catch {}
@@ -31,7 +31,7 @@
 
         @Test
         func `JWT.init(rawValue:) builds the parts it parses`() {
-            Self.record("IETF.RFC.`7519`.JWT.init(rawValue:)", expected: 10) {
+            Self.record("IETF.RFC.`7519`.JWT.init(rawValue:)", expected: 7) {
                 Benchmark.consume(IETF.RFC.`7519`.JWT(rawValue: Self.token))
             }
         }
