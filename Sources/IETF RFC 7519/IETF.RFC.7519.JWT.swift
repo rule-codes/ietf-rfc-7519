@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`7519` {
 
-    @frozen public struct JWT: Sendable, Codable {
+    @frozen public struct JWT: Codable {
 
         public let header: [Byte]
 
@@ -209,13 +209,6 @@ extension IETF.RFC.`7519`.JWT: Swift::RawRepresentable {
         } catch {
             return nil
         }
-    }
-}
-
-extension IETF.RFC.`7519`.JWT: CustomStringConvertible {
-
-    public var description: String {
-        String(decoding: serialized, as: UTF8.self)
     }
 }
 

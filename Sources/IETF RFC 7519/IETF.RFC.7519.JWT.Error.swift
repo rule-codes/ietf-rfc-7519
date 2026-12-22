@@ -1,6 +1,6 @@
 extension IETF.RFC.`7519`.JWT {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable, CustomStringConvertible {
+    @frozen public enum Error: Swift::Error, Equatable, CustomStringConvertible {
         case empty
         case emptyHeader
         case emptyPayload
@@ -29,3 +29,5 @@ extension IETF.RFC.`7519`.JWT.Error {
         }
     }
 }
+
+extension IETF.RFC.`7519`.JWT.Error: Swift.Hashable {}

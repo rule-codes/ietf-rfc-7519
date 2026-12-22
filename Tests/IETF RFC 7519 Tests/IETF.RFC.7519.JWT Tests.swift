@@ -309,3 +309,13 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
         #expect(headerString.contains("HS256"))
     }
 }
+
+extension `IETF.RFC.7519.JWT Tests`.Test {
+
+    @Test
+    func `two readings of one token are one member of a set`() throws {
+        let token = "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ0ZXN0In0."
+        let tokens: Set = [try IETF.RFC.`7519`.JWT(token), try IETF.RFC.`7519`.JWT(token)]
+        #expect(tokens.count == 1)
+    }
+}
