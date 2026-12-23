@@ -35,4 +35,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `IETF.RFC.7519` (enum)
 - `IETF.RFC.7519.JWT` (struct)
+- `IETF.RFC.7519.JWT.Claims` (struct)
+- `IETF.RFC.7519.JWT.Claims.Error` (enum)
 - `IETF.RFC.7519.JWT.Error` (enum)

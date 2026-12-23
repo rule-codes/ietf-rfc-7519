@@ -36,6 +36,8 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-7515", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
+        .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Parser", "Serializer"]),
     ],
     targets: [
@@ -44,7 +46,10 @@ let package = Package(
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Binary", package: "binary"),
+                .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 7515", package: "ietf-rfc-7515"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "Time", package: "time"),
                 .product(name: "ASCII", package: "ascii"),
             ]
         ),
@@ -60,6 +65,8 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 7519"),
                 .product(name: "Binary", package: "binary"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "Time", package: "time"),
             ]
         ),
         .testTarget(
