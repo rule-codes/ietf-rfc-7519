@@ -81,7 +81,7 @@ extension IETF.RFC.`7519`.JWT: ASCII.Parseable {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        try self.init(asciiBytes: bytes)
+        try self.init(asciiBytes: Array(bytes))
     }
 
     private init<Bytes: Swift::Collection<Byte>>(asciiBytes bytes: Bytes) throws(Error) {
