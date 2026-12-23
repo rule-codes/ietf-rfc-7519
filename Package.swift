@@ -35,12 +35,7 @@ let package = Package(
             url: "https://github.com/rule-codes/byte",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
-        .package(
-            url: "https://github.com/rule-codes/parser",
-            branch: "main",
-            traits: ["Append", "IteratorLeaves", "Map", "Product", "Skip", "Either", "Iterator", "Collection"]
-        ),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-7515", branch: "main"),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Parser", "Serializer"]),
     ],
     targets: [
@@ -49,8 +44,7 @@ let package = Package(
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Binary", package: "binary"),
-                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
-                .product(name: "Parser", package: "parser"),
+                .product(name: "IETF RFC 7515", package: "ietf-rfc-7515"),
                 .product(name: "ASCII", package: "ascii"),
             ]
         ),
@@ -64,7 +58,6 @@ let package = Package(
         .testTarget(
             name: "IETF RFC 7519 Tests",
             dependencies: [
-                .product(name: "Parser", package: "parser"),
                 .target(name: "IETF RFC 7519"),
                 .product(name: "Binary", package: "binary"),
             ]

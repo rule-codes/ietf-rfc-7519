@@ -1,33 +1,23 @@
+public import IETF_RFC_7515
+
 extension IETF.RFC.`7519`.JWT {
 
-    @frozen public enum Error: Swift::Error, Equatable, CustomStringConvertible {
-        case empty
-        case emptyHeader
+    @frozen public enum Error: Swift::Error, Hashable {
+
+        case signature(IETF.RFC.`7515`.Error)
+
         case emptyPayload
-        case invalidFormat(_ value: String)
-        case invalidBase64URL(_ value: String, component: String)
     }
 }
 
-extension IETF.RFC.`7519`.JWT.Error {
+extension IETF.RFC.`7519`.JWT.Error: CustomStringConvertible {
     public var description: String {
         switch self {
-        case .empty:
-            return "JWT cannot be empty"
-
-        case .emptyHeader:
-            return "JWT header cannot be empty"
+        case .signature(let error):
+            return "The JWT is not a JWS: \(error)"
 
         case .emptyPayload:
-            return "JWT payload cannot be empty"
-
-        case .invalidFormat(let value):
-            return "Invalid JWT format (expected header.payload.signature): '\(value)'"
-
-        case .invalidBase64URL(let value, let component):
-            return "Invalid Base64URL encoding in JWT \(component): '\(value)'"
+            return "The JWT has no claims: its payload is empty"
         }
     }
 }
-
-extension IETF.RFC.`7519`.JWT.Error: Swift.Hashable {}

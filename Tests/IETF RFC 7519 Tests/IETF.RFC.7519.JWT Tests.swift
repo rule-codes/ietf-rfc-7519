@@ -13,9 +13,9 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
 
         let jwt = try IETF.RFC.`7519`.JWT(token)
 
-        let headerString = String(decoding: jwt.header, as: UTF8.self)
-        #expect(headerString.contains("HS256"))
-        #expect(headerString.contains("JWT"))
+        let algorithm = jwt.header.algorithm
+        #expect(algorithm == "HS256")
+        #expect(jwt.header.type == "JWT")
 
         let payloadString = String(decoding: jwt.payload, as: UTF8.self)
         #expect(payloadString.contains("1234567890"))
@@ -31,8 +31,8 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
 
         let jwt = try IETF.RFC.`7519`.JWT(token)
 
-        let headerString = String(decoding: jwt.header, as: UTF8.self)
-        #expect(headerString.contains("none"))
+        let algorithm = jwt.header.algorithm
+        #expect(algorithm == "none")
 
         #expect(jwt.signature.isEmpty)
     }
@@ -209,7 +209,7 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
             signature: signature
         )
 
-        #expect(jwt.header == header)
+        #expect(jwt.header.algorithm == "HS256")
         #expect(jwt.payload == payload)
         #expect(jwt.signature == signature)
     }
@@ -250,7 +250,7 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
 
     @Test
     func `jwt Equality`() throws {
-        let token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.sig123"
+        let token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.c2ln"
 
         let jwt1 = try IETF.RFC.`7519`.JWT(token)
         let jwt2 = try IETF.RFC.`7519`.JWT(token)
@@ -260,8 +260,8 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
 
     @Test
     func `jwt Inequality`() throws {
-        let token1 = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0MSJ9.sig1"
-        let token2 = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0MiJ9.sig2"
+        let token1 = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0MSJ9.c2ln"
+        let token2 = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0MiJ9.c2ln"
 
         let jwt1 = try IETF.RFC.`7519`.JWT(token1)
         let jwt2 = try IETF.RFC.`7519`.JWT(token2)
@@ -271,21 +271,19 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
 
     @Test
     func `error Descriptions`() {
-        let emptyError = IETF.RFC.`7519`.JWT.Error.empty
-        #expect(emptyError.description.contains("empty"))
+        #expect(IETF.RFC.`7519`.JWT.Error.emptyPayload.description.contains("payload"))
+        #expect(IETF.RFC.`7519`.JWT.Error.signature(.base64URL(.header)).description.contains("Base64URL"))
+    }
 
-        let emptyHeaderError = IETF.RFC.`7519`.JWT.Error.emptyHeader
-        #expect(emptyHeaderError.description.contains("header"))
-
-        let emptyPayloadError = IETF.RFC.`7519`.JWT.Error.emptyPayload
-        #expect(emptyPayloadError.description.contains("payload"))
-
-        let formatError = IETF.RFC.`7519`.JWT.Error.invalidFormat("test")
-        #expect(formatError.description.contains("format"))
-
-        let base64Error = IETF.RFC.`7519`.JWT.Error.invalidBase64URL("abc", component: "header")
-        #expect(base64Error.description.contains("Base64URL"))
-        #expect(base64Error.description.contains("header"))
+    @Test
+    func `a critical header parameter refuses the JWT`() {
+        #expect(throws: IETF.RFC.`7519`.JWT.Error.signature(.notUnderstood("b64"))) {
+            _ = try IETF.RFC.`7519`.JWT(
+                header: [Byte](utf8: #"{"alg":"HS256","crit":["b64"],"b64":false}"#),
+                payload: [Byte](utf8: #"{"sub":"test"}"#),
+                signature: []
+            )
+        }
     }
 
     @Test
@@ -294,8 +292,8 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
 
         let jwt = try IETF.RFC.`7519`.JWT(token)
 
-        let headerString = String(decoding: jwt.header, as: UTF8.self)
-        #expect(headerString.contains("HS256"))
+        let algorithm = jwt.header.algorithm
+        #expect(algorithm == "HS256")
     }
 
     @Test
@@ -305,8 +303,8 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
 
         let jwt = try IETF.RFC.`7519`.JWT(token)
 
-        let headerString = String(decoding: jwt.header, as: UTF8.self)
-        #expect(headerString.contains("HS256"))
+        let algorithm = jwt.header.algorithm
+        #expect(algorithm == "HS256")
     }
 
     @Test
@@ -320,8 +318,8 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
     }
 
     @Test
-    func `init From ASCII Bytes Names The Text It Refuses`() {
-        #expect(throws: IETF.RFC.`7519`.JWT.Error.invalidFormat("invalid.token")) {
+    func `init From ASCII Bytes Names The Count Of Periods It Refuses`() {
+        #expect(throws: IETF.RFC.`7519`.JWT.Error.signature(.periods(1))) {
             _ = try IETF.RFC.`7519`.JWT(ascii: [Byte](utf8: "invalid.token"))
         }
     }
