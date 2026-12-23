@@ -11,6 +11,34 @@
 
         static let part: [Byte] = [Byte](utf8: #"{"alg":"none"}"#)
 
+        static let claims: IETF.RFC.`8259`.Object = ["iss": "joe", "exp": 1_300_819_380]
+
+        static let extensions: IETF.RFC.`8259`.Object = ["a": 1]
+
+        @Test
+        func `JWT.Claims.init(issuer:subject:audience:expiration:notBefore:issued:identifier:extensions:) keeps the names it has seen`() {
+            // CEILING: the one allocation is the set of the extensions' names, which refuses a claim given twice.
+            Self.record("IETF.RFC.`7519`.JWT.Claims.init(issuer:subject:audience:expiration:notBefore:issued:identifier:extensions:)", expected: 1) {
+                do throws(IETF.RFC.`7519`.JWT.Claims.Error) {
+                    Benchmark.consume(try IETF.RFC.`7519`.JWT.Claims(extensions: Self.extensions))
+                } catch {
+                    Issue.record("the counted call is refused")
+                }
+            }
+        }
+
+        @Test
+        func `JWT.Claims.init(json:) keeps the names it has seen`() {
+            // CEILING: the set of the claims' names, which refuses a claim given twice, and the set of the extensions' names that the other init keeps.
+            Self.record("IETF.RFC.`7519`.JWT.Claims.init(json:)", expected: 2) {
+                do throws(IETF.RFC.`7519`.JWT.Claims.Error) {
+                    Benchmark.consume(try IETF.RFC.`7519`.JWT.Claims(json: Self.claims))
+                } catch {
+                    Issue.record("the counted call is refused")
+                }
+            }
+        }
+
         @Test
         func `JWT.init(header:payload:signature:) reads the header and builds the two Base64URL parts it keeps`() {
             Self.record("IETF.RFC.`7519`.JWT.init(header:payload:signature:)", expected: 5) {
