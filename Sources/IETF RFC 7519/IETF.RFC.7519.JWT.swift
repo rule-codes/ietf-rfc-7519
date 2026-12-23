@@ -76,22 +76,24 @@ extension IETF.RFC.`7519`.JWT: ASCII.Parseable {
     public init(_ string: some StringProtocol) throws(Error) {
         let text = String(string)
         _ = try Self.periods(text.utf8) { text }
-        try self.init(asciiBytes: text.utf8.map(Byte.init(bitPattern:)))
+        try self.init(asciiBytes: text.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        try self.init(asciiBytes: Array(bytes))
+        try self.init(asciiBytes: bytes)
     }
 
-    private init(asciiBytes bytes: [Byte]) throws(Error) {
+    private init<Bytes: Swift::Collection<Byte>>(asciiBytes bytes: Bytes) throws(Error) {
         let (first, second) = try Self.periods(bytes.lazy.map { $0.bitPattern }) {
             String(decoding: bytes.map { $0.bitPattern }, as: UTF8.self)
         }
 
-        let headerBase64URLCodes = bytes[..<first].map { ASCII.Code(unchecked: $0) }
-        let payloadBase64URLCodes = bytes[(first + 1)..<second].map { ASCII.Code(unchecked: $0) }
-        let signatureBase64URLCodes = bytes[(second + 1)...].map { ASCII.Code(unchecked: $0) }
+        let headerBase64URLCodes: [ASCII.Code] = bytes[..<first].map { ASCII.Code(unchecked: $0) }
+        let payloadBase64URLCodes: [ASCII.Code] = bytes[bytes.index(after: first)..<second].map {
+            ASCII.Code(unchecked: $0)
+        }
+        let signatureBase64URLCodes = bytes[bytes.index(after: second)...].lazy.map { ASCII.Code(unchecked: $0) }
 
         guard !headerBase64URLCodes.isEmpty else {
             throw Error.emptyHeader
@@ -119,7 +121,7 @@ extension IETF.RFC.`7519`.JWT: ASCII.Parseable {
         } else {
             guard let decoded = IETF.RFC.`4648`.Base64.URL.decode(signatureBase64URLCodes) else {
                 throw Error.invalidBase64URL(
-                    String(ascii: signatureBase64URLCodes),
+                    String(ascii: Array(signatureBase64URLCodes)),
                     component: "signature"
                 )
             }
