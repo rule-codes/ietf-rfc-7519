@@ -308,6 +308,37 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
         let headerString = String(decoding: jwt.header, as: UTF8.self)
         #expect(headerString.contains("HS256"))
     }
+
+    @Test
+    func `init From ASCII Bytes`() throws {
+        let token = "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ0ZXN0In0.AQID"
+
+        let jwt = try IETF.RFC.`7519`.JWT(ascii: [Byte](utf8: token))
+
+        #expect(try jwt == IETF.RFC.`7519`.JWT(token))
+        #expect(String(jwt) == token)
+    }
+
+    @Test
+    func `init From ASCII Bytes Names The Text It Refuses`() {
+        #expect(throws: IETF.RFC.`7519`.JWT.Error.invalidFormat("invalid.token")) {
+            _ = try IETF.RFC.`7519`.JWT(ascii: [Byte](utf8: "invalid.token"))
+        }
+    }
+
+    @Test
+    func `raw Value Is The Compact Text`() throws {
+        let token = "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ0ZXN0In0.AQID"
+
+        let jwt = try #require(IETF.RFC.`7519`.JWT(rawValue: token))
+
+        #expect(jwt.rawValue == token)
+    }
+
+    @Test(arguments: [".eyJzdWIiOiJ0ZXN0In0.AQID", "eyJhbGciOiJub25lIn0..AQID"])
+    func `raw Value Without A Header Or Payload Is Refused`(token: String) {
+        #expect(IETF.RFC.`7519`.JWT(rawValue: token) == nil)
+    }
 }
 
 extension `IETF.RFC.7519.JWT Tests`.Test {

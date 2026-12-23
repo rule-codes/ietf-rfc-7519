@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`7519` {
 
-    @frozen public struct JWT: Codable {
+    @frozen public struct JWT {
 
         public let header: [Byte]
 
@@ -64,9 +64,9 @@ extension IETF.RFC.`7519`.JWT {
     public var signingInput: [Byte] {
         var result: [Byte] = []
         result.reserveCapacity(headerBase64URL.count + 1 + payloadBase64URL.count)
-        result.append(contentsOf: headerBase64URL.lazy.map(\.byte))
+        result.append(contentsOf: headerBase64URL.lazy.map { $0.byte })
         result.append(ASCII.Code.period.byte)
-        result.append(contentsOf: payloadBase64URL.lazy.map(\.byte))
+        result.append(contentsOf: payloadBase64URL.lazy.map { $0.byte })
         return result
     }
 }
@@ -85,8 +85,8 @@ extension IETF.RFC.`7519`.JWT: ASCII.Parseable {
     }
 
     private init(asciiBytes bytes: [Byte]) throws(Error) {
-        let (first, second) = try Self.periods(bytes.lazy.map(\.bitPattern)) {
-            String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+        let (first, second) = try Self.periods(bytes.lazy.map { $0.bitPattern }) {
+            String(decoding: bytes.map { $0.bitPattern }, as: UTF8.self)
         }
 
         let headerBase64URLCodes = bytes[..<first].map { ASCII.Code(unchecked: $0) }
@@ -192,14 +192,14 @@ extension IETF.RFC.`7519`.JWT: ASCII.Serializable, Binary.Serializable {
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
 
-        buffer.append(contentsOf: jwt.headerBase64URL.lazy.map(\.byte))
+        buffer.append(contentsOf: jwt.headerBase64URL.lazy.map { $0.byte })
         buffer.append(ASCII.Code.period.byte)
-        buffer.append(contentsOf: jwt.payloadBase64URL.lazy.map(\.byte))
+        buffer.append(contentsOf: jwt.payloadBase64URL.lazy.map { $0.byte })
         buffer.append(ASCII.Code.period.byte)
 
         var signatureEncoded: [ASCII.Code] = []
         IETF.RFC.`4648`.Base64.URL.encode(jwt.signature, into: &signatureEncoded, padding: .omitted)
-        buffer.append(contentsOf: signatureEncoded.map(\.byte))
+        buffer.append(contentsOf: signatureEncoded.map { $0.byte })
     }
 }
 
