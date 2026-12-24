@@ -1,4 +1,5 @@
 public import IETF_RFC
+internal import IETF_RFC_7515
 public import IETF_RFC_8259
 public import Time
 
@@ -53,11 +54,13 @@ extension IETF.RFC.`7519`.JWT.Claims {
     static let registered: [String] = ["iss", "sub", "aud", "exp", "nbf", "iat", "jti"]
 
     static func names(_ json: IETF.RFC.`8259`.Object) throws(Error) -> Set<String> {
-        var names: Set<String> = []
-        names.reserveCapacity(json.count)
-        for (name, _) in json {
-            guard names.insert(name).inserted else { throw .duplicate(name) }
+        do throws(IETF.RFC.`7515`.Error) {
+            return try IETF.RFC.`7515`.Header.names(json)
+        } catch {
+            guard case .duplicate(let name) = error else {
+                preconditionFailure("Header.names(_:) refuses only a name given twice")
+            }
+            throw .duplicate(name)
         }
-        return names
     }
 }
