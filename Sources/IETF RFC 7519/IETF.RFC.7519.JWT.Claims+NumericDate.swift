@@ -65,6 +65,7 @@ extension IETF.RFC.`7519`.JWT.Claims {
         digits = String(repeating: "0", count: fractionDigits - digits.count) + digits
         while digits.last == "0" { digits.removeLast() }
         let value = Double(seconds) + Double(nanoseconds) / Double(nanosecondsPerSecond)
-        return .init(value, original: .init(utf8: "\(negative ? "-" : "")\(whole).\(digits)"))
+        let text = [Byte](utf8: "\(negative ? "-" : "")\(whole).\(digits)")
+        return .init(unchecked: .float(value), original: .init(unchecked: text.span))
     }
 }
