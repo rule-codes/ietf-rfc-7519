@@ -51,6 +51,7 @@ let package = Package(
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "Time", package: "time"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Grammar", package: "ascii"),
             ]
         ),
         .target(
