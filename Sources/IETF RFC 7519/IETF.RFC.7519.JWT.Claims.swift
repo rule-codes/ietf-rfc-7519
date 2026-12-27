@@ -1,5 +1,4 @@
 public import IETF_RFC
-internal import IETF_RFC_7515
 public import IETF_RFC_8259
 public import Time
 
@@ -33,8 +32,8 @@ extension IETF.RFC.`7519`.JWT {
             identifier: String? = nil,
             extensions: IETF.RFC.`8259`.Object = [:]
         ) throws(Error) {
-            let names = try Self.names(extensions)
-            for name in Self.registered where names.contains(name) {
+            try Self.refuseRepeated(extensions)
+            for name in Self.registered where extensions[name] != nil {
                 throw .invalid(name, reason: "is given as an extension")
             }
             self.issuer = issuer
@@ -53,14 +52,7 @@ extension IETF.RFC.`7519`.JWT.Claims {
 
     static let registered: [String] = ["iss", "sub", "aud", "exp", "nbf", "iat", "jti"]
 
-    static func names(_ json: IETF.RFC.`8259`.Object) throws(Error) -> Set<String> {
-        do throws(IETF.RFC.`7515`.Error) {
-            return try IETF.RFC.`7515`.Header.names(json)
-        } catch {
-            guard case .duplicate(let name) = error else {
-                preconditionFailure("Header.names(_:) refuses only a name given twice")
-            }
-            throw .duplicate(name)
-        }
+    static func refuseRepeated(_ json: IETF.RFC.`8259`.Object) throws(Error) {
+        if let name = json.repeatedNames.first { throw .duplicate(name) }
     }
 }

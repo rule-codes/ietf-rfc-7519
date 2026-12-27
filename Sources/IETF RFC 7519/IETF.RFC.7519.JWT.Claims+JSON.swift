@@ -17,7 +17,7 @@ extension IETF.RFC.`7519`.JWT.Claims {
     }
 
     public init(json: IETF.RFC.`8259`.Object) throws(Error) {
-        _ = try Self.names(json)
+        try Self.refuseRepeated(json)
         try self.init(
             issuer: Self.string(json, "iss"),
             subject: Self.string(json, "sub"),

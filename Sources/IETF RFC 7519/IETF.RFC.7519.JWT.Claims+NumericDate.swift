@@ -4,10 +4,6 @@ internal import Time
 
 extension IETF.RFC.`7519`.JWT.Claims {
 
-    static let nanosecondsPerSecond: Int32 = 1_000_000_000
-
-    static let fractionDigits = 9
-
     static func instant(_ number: IETF.RFC.`8259`.Number) -> Time.Instant? {
         switch number.parsed {
         case .integer(let seconds):
@@ -25,25 +21,20 @@ extension IETF.RFC.`7519`.JWT.Claims {
 
     static func instant(_ value: Double) -> Time.Instant? {
         let floored = value.rounded(.down)
-        guard let seconds = Int64(exactly: floored) else { return nil }
-        let fraction = Int32((value - floored) * Double(nanosecondsPerSecond))
-        return instant(seconds: seconds, nanoseconds: Swift.min(fraction, nanosecondsPerSecond - 1))
+        guard let seconds = Int64(exactly: floored),
+            let fraction = Int32(exactly: ((value - floored) * 1_000_000_000).rounded(.down))
+        else { return nil }
+        return instant(seconds: seconds, nanoseconds: Swift.min(fraction, 999_999_999))
     }
 
     static func instant(decimal text: String) -> Time.Instant? {
-        let parts = text.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)
-        guard let whole = Int64(parts[0]) else { return nil }
-        var fraction: Int32 = 0
-        var scale = nanosecondsPerSecond
-        for digit in (parts.count == 2 ? parts[1] : "").prefix(fractionDigits) {
-            guard let value = digit.wholeNumberValue else { return nil }
-            scale /= 10
-            fraction += Int32(value) * scale
-        }
+        let integer = text.prefix { $0 != "." }
+        let digits = text.dropFirst(integer.count).dropFirst().prefix(9) + "000000000"
+        guard let whole = Int64(integer), let fraction = Int32(digits.prefix(9)) else { return nil }
         guard text.hasPrefix("-"), fraction != 0 else { return instant(seconds: whole, nanoseconds: fraction) }
         let (seconds, overflow) = whole.subtractingReportingOverflow(1)
         guard !overflow else { return nil }
-        return instant(seconds: seconds, nanoseconds: nanosecondsPerSecond - fraction)
+        return instant(seconds: seconds, nanoseconds: 1_000_000_000 &- fraction)
     }
 
     static func instant(seconds: Int64, nanoseconds: Int32) -> Time.Instant? {
@@ -59,12 +50,11 @@ extension IETF.RFC.`7519`.JWT.Claims {
         let nanoseconds = date.nanoseconds
         guard nanoseconds != 0 else { return .init(seconds) }
         let negative = seconds < 0
-        let whole = negative ? (seconds + 1).magnitude : seconds.magnitude
-        let fraction = negative ? nanosecondsPerSecond - nanoseconds : nanoseconds
-        var digits = String(fraction)
-        digits = String(repeating: "0", count: fractionDigits - digits.count) + digits
-        while digits.last == "0" { digits.removeLast() }
-        let value = Double(seconds) + Double(nanoseconds) / Double(nanosecondsPerSecond)
+        let whole = seconds < 0 ? (seconds + 1).magnitude : seconds.magnitude
+        let fraction = negative ? 1_000_000_000 &- nanoseconds : nanoseconds
+        var digits = String(1_000_000_000 &+ fraction).dropFirst()
+        while digits.last == "0" { _ = digits.popLast() }
+        let value = Double(seconds) + Double(nanoseconds) / 1_000_000_000
         let text = [Byte](utf8: "\(negative ? "-" : "")\(whole).\(digits)")
         return .init(unchecked: .float(value), original: .init(unchecked: text.span))
     }

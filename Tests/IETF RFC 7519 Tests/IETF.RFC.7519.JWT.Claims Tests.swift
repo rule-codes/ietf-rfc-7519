@@ -234,11 +234,78 @@ extension `IETF.RFC.7519.JWT.Claims Tests` {
     }
 
     @Test
-    func `the errors say what is wrong`() {
-        let errors: [Self.Claims.Error] = [
-            .notAnObject, .duplicate("a"), .missing("a"), .invalid("a", reason: "r"), .expired, .notYetValid,
-            .audience("a"), .issuer("a"),
+    func `each error says what is wrong`() {
+        let errors: [(Self.Claims.Error, String)] = [
+            (.notAnObject, "The claims are not a JSON object"),
+            (.duplicate("exp"), "The claims hold 'exp' twice"),
+            (.missing("aud"), "The JWT has no 'aud' claim"),
+            (.invalid("exp", reason: "is not a number"), "The 'exp' claim is not a number"),
+            (.expired, "The JWT has expired"),
+            (.notYetValid, "The JWT is not valid yet"),
+            (.audience("a"), "The JWT does not name 'a' in its audience"),
+            (.issuer("joe"), "The JWT is not issued by 'joe'"),
         ]
-        #expect(Set(errors.map(\.description)).count == errors.count)
+        for (error, text) in errors {
+            #expect(error.description == text)
+        }
+    }
+
+    @Test
+    func `4 claims that are not JSON say where the text goes wrong`() {
+        let error = #expect(throws: Self.Claims.Error.self) { try Self.claims("{") }
+        guard case .json(let json) = error else {
+            Issue.record("\(String(describing: error)) is no JSON error")
+            return
+        }
+        #expect(error?.description == "The claims are not JSON: \(json)")
+    }
+
+    @Test
+    func `4 names that only look alike are two claims`() throws {
+        let claims = try Self.claims("{\"\u{E9}\":1,\"e\u{301}\":2}")
+        #expect(claims.extensions.count == 2)
+        #expect(claims.extensions["\u{E9}"] == 1)
+        #expect(claims.extensions["e\u{301}"] == 2)
+    }
+
+    @Test(arguments: ["1.\u{4E07}", "1.\u{0665}", "1.a", "x.5", "1.-5", "-1.-5", "", "."])
+    func `2 a number whose unchecked text is no decimal is refused`(text: String) {
+        let number = IETF.RFC.`8259`.Number(
+            unchecked: .float(1.5),
+            original: .init(unchecked: [Byte](utf8: text).span)
+        )
+        #expect(throws: Self.Claims.Error.invalid("exp", reason: "is outside the range of a moment")) {
+            try Self.Claims(json: ["exp": .number(number)])
+        }
+    }
+
+    @Test(arguments: [
+        "-9223372036854775808.5", "9223372036854775808.5", "-9223372036854775809.0", "1e19", "-1e19",
+    ])
+    func `2 a NumericDate past the seconds of an instant is refused`(text: String) {
+        #expect(throws: Self.Claims.Error.invalid("nbf", reason: "is outside the range of a moment")) {
+            try Self.claims("{\"nbf\":\(text)}")
+        }
+    }
+
+    @Test(
+        arguments: [
+            ("-9223372036854775807.5", .min, 500_000_000),
+            ("9223372036854775807.999999999", .max, 999_999_999),
+            ("-9223372036854775808.0", .min, 0),
+            ("-1e-20", -1, 999_999_999),
+            ("1E1", 10, 0),
+            ("0.000000001", 0, 1),
+            ("-0.000000001", -1, 999_999_999),
+        ] as [(String, Int64, Int32)]
+    )
+    func `2 a NumericDate at the edge of an instant is read and written`(
+        text: String,
+        seconds: Int64,
+        nanoseconds: Int32
+    ) throws {
+        let claims = try Self.claims("{\"iat\":\(text)}")
+        #expect(try claims.issued == Self.moment(seconds, nanoseconds))
+        #expect(try Self.Claims(claims.bytes) == claims)
     }
 }
