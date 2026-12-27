@@ -53,6 +53,10 @@ extension IETF.RFC.`7519`.JWT.Claims {
     static let registered: [String] = ["iss", "sub", "aud", "exp", "nbf", "iat", "jti"]
 
     static func refuseRepeated(_ json: IETF.RFC.`8259`.Object) throws(Error) {
-        if let name = json.repeatedNames.first { throw .duplicate(name) }
+        var names: Set<IETF.RFC.`8259`.Object.Name> = []
+        names.reserveCapacity(json.count)
+        for (name, _) in json {
+            guard names.insert(.init(name)).inserted else { throw .duplicate(name) }
+        }
     }
 }
