@@ -9,6 +9,7 @@ extension IETF.RFC.`7519` {
         public let jws: IETF.RFC.`7515`.JWS
 
         public init(_ jws: IETF.RFC.`7515`.JWS) throws(Error) {
+            guard jws.header.extensions["b64"]?.bool != false else { throw .unencodedPayload }
             guard !jws.payload.isEmpty else { throw .emptyPayload }
             self.jws = jws
         }

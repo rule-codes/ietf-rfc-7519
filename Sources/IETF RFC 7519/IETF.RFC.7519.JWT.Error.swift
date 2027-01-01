@@ -7,6 +7,8 @@ extension IETF.RFC.`7519`.JWT {
         case signature(IETF.RFC.`7515`.Error)
 
         case emptyPayload
+
+        case unencodedPayload
     }
 }
 
@@ -18,6 +20,9 @@ extension IETF.RFC.`7519`.JWT.Error: CustomStringConvertible {
 
         case .emptyPayload:
             return "The JWT has no claims: its payload is empty"
+
+        case .unencodedPayload:
+            return "The JWT has an unencoded payload: its header states b64 as false"
         }
     }
 }

@@ -1,4 +1,5 @@
 import Binary
+import IETF_RFC_7515
 import Testing
 
 @testable import IETF_RFC_7519
@@ -284,6 +285,41 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
                 signature: []
             )
         }
+    }
+
+    @Test
+    func `an unencoded payload refuses the JWT`() {
+        #expect(throws: IETF.RFC.`7519`.JWT.Error.unencodedPayload) {
+            _ = try IETF.RFC.`7519`.JWT(
+                header: [Byte](utf8: #"{"alg":"HS256","b64":false}"#),
+                payload: [Byte](utf8: #"{"sub":"test"}"#),
+                signature: []
+            )
+        }
+    }
+
+    @Test
+    func `a JWS with an understood unencoded payload is no JWT`() throws {
+        let jws = try IETF.RFC.`7515`.JWS(
+            header: [Byte](utf8: #"{"alg":"HS256","crit":["b64"],"b64":false}"#),
+            payload: [Byte](utf8: #"{"sub":"test"}"#),
+            understanding: ["b64"]
+        )
+
+        #expect(throws: IETF.RFC.`7519`.JWT.Error.unencodedPayload) {
+            _ = try IETF.RFC.`7519`.JWT(jws)
+        }
+    }
+
+    @Test
+    func `a header that states b64 as true is a JWT`() throws {
+        let jwt = try IETF.RFC.`7519`.JWT(
+            header: [Byte](utf8: #"{"alg":"HS256","b64":true}"#),
+            payload: [Byte](utf8: #"{"sub":"test"}"#),
+            signature: []
+        )
+
+        #expect(jwt.header.algorithm == "HS256")
     }
 
     @Test
