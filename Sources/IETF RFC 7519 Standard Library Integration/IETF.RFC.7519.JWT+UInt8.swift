@@ -12,9 +12,9 @@
             signature: [UInt8]
         ) throws(Error) {
             try self.init(
-                header: header.map(Byte.init(bitPattern:)),
-                payload: payload.map(Byte.init(bitPattern:)),
-                signature: signature.map(Byte.init(bitPattern:))
+                header: [Byte](bitPatterns: header),
+                payload: [Byte](bitPatterns: payload),
+                signature: [Byte](bitPatterns: signature)
             )
         }
     }

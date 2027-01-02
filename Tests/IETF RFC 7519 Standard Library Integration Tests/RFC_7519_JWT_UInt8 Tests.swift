@@ -22,8 +22,8 @@
                 )
 
                 #expect(jwt.header.algorithm == "HS256")
-                #expect(jwt.payload == payloadU8.map(Byte.init(bitPattern:)))
-                #expect(jwt.signature == signatureU8.map(Byte.init(bitPattern:)))
+                #expect(jwt.payload == [Byte](bitPatterns: payloadU8))
+                #expect(jwt.signature == [Byte](bitPatterns: signatureU8))
             }
         }
     }

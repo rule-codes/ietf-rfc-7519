@@ -7,7 +7,7 @@
     extension Allocations {
         static let token = "eyJhbGciOiJub25lIn0.eyJiIjoyfQ.c2ln"
 
-        static let tokenBytes: [Byte] = Array(Self.token.utf8).map(Byte.init(bitPattern:))
+        static let tokenBytes: [Byte] = [Byte](utf8: Self.token)
 
         static let part: [Byte] = [Byte](utf8: #"{"alg":"none"}"#)
 

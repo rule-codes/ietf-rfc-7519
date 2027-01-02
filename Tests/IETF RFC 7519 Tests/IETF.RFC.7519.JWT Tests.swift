@@ -347,7 +347,7 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
     func `init From ASCII Bytes`() throws {
         let token = "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ0ZXN0In0.AQID"
 
-        let jwt = try IETF.RFC.`7519`.JWT(ascii: [Byte](utf8: token))
+        let jwt = try IETF.RFC.`7519`.JWT(ascii: token)
 
         #expect(try jwt == IETF.RFC.`7519`.JWT(token))
         #expect(String(jwt) == token)
@@ -356,7 +356,7 @@ extension `IETF.RFC.7519.JWT Tests`.Test {
     @Test
     func `init From ASCII Bytes Names The Count Of Periods It Refuses`() {
         #expect(throws: IETF.RFC.`7519`.JWT.Error.signature(.periods(1))) {
-            _ = try IETF.RFC.`7519`.JWT(ascii: [Byte](utf8: "invalid.token"))
+            _ = try IETF.RFC.`7519`.JWT(ascii: "invalid.token")
         }
     }
 
