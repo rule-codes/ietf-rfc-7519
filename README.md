@@ -8,6 +8,8 @@ Class: standard.
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
+Only this package's own tests cover it: no public test program and no public test data does.
+
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-7519", branch: "main")`
@@ -52,3 +54,12 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `IETF.RFC.7519.JWT.Claims` (struct)
 - `IETF.RFC.7519.JWT.Claims.Error` (enum)
 - `IETF.RFC.7519.JWT.Error` (enum)
+
+## Later documents
+
+- Follows RFC 8725: Section 3 of RFC 8725 asks that the caller choose algorithms, that none not be verified and that issuer and audience be checkable. This package verifies no signature itself and offers those claim checks.
+- Follows RFC 7797: Section 7 of RFC 7797 says a JWT must not use b64 with a false value: a JWS header that states b64 as false is no JWT here.
+
+## Notice
+
+The notices of third-party material are in [NOTICE.md](NOTICE.md).
